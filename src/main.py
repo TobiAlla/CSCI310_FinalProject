@@ -3,36 +3,87 @@ main.py
 ====================================
 Community Detection Visualizer
 
-Main program for loading and visualizing network datasets.
+Main program for comparing Girvan-Newman
+and Louvain community detection algorithms.
 
 | Author: Tobias Allerstorfer
 | Date: 2026 November 23
 """
 
-
+import time
 
 from graphloader import loadGraph, displayGraphInfo
-from visualization import visualizeGraph
+from girvanNewman import girvanNewman
+from louvain import runLouvain
+from comparison import compareAlgorithms
+from visualization import visualizeGraph, visualizeCommunities
 
 
 def main():
-    """
-    Run the Community Detection Visualizer.
-    """
+
+    print("\nLoading Karate Club dataset...")
 
     graph = loadGraph("karate")
-    
+
+    print("Dataset loaded successfully!")
+
+   
     displayGraphInfo(graph)
 
-  
-    print("Generating network visualization...")
+   
+    print("Generating original network visualization")
 
     visualizeGraph(
         graph,
-        title="Karate Club Network"
+        "Karate Club - Original Network"
     )
 
-    
+   
+    print("\nRunning Girvan-Newman algorithm...")
+
+    startTime = time.perf_counter()
+
+    gnCommunities = girvanNewman(graph)
+
+    gnTime = time.perf_counter() - startTime
+
+    print("Girvan-Newman completed!")
+
+   
+    print("\nRunning Louvain algorithm...")
+
+    startTime = time.perf_counter()
+
+    louvainCommunities = runLouvain(graph)
+
+    louvainTime = time.perf_counter() - startTime
+
+    print("Louvain completed!")
+
+ 
+    compareAlgorithms(
+        graph,
+        gnCommunities,
+        louvainCommunities,
+        gnTime,
+        louvainTime
+    )
+
+  
+    visualizeCommunities(
+        graph,
+        gnCommunities,
+        "Girvan-Newman"
+    )
+
+   
+    visualizeCommunities(
+        graph,
+        louvainCommunities,
+        "Louvain"
+    )
+
+  
 
 
 if __name__ == "__main__":
