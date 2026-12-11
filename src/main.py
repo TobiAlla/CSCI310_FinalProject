@@ -9,7 +9,6 @@ and Louvain community detection algorithms.
 | Author: Tobias Allerstorfer
 | Date: 2026 November 23
 """
-
 import time
 
 from graphloader import loadGraph, displayGraphInfo
@@ -18,73 +17,87 @@ from louvain import runLouvain
 from comparison import compareAlgorithms
 from visualization import visualizeGraph, visualizeCommunities
 
-
 def main():
 
-    print("\nLoading Karate Club dataset...")
+    dataset = "facebook"  
 
-    graph = loadGraph("karate")
+    print(f"\nLoading {dataset} dataset...")
+
+    graph = loadGraph(dataset)
 
     print("Dataset loaded successfully!")
 
-   
     displayGraphInfo(graph)
 
    
-    print("Generating original network visualization")
+    if dataset == "karate":
 
-    visualizeGraph(
-        graph,
-        "Karate Club - Original Network"
-    )
+        print("\nGenerating original network visualization")
 
-   
-    print("\nRunning Girvan-Newman algorithm...")
+        visualizeGraph(
+            graph,
+            "Karate Club - Original Network"
+        )
 
-    startTime = time.perf_counter()
+        print("\nRunning Girvan-Newman algorithm...")
 
-    gnCommunities = girvanNewman(graph)
+        startTime = time.perf_counter()
+        gnCommunities = girvanNewman(graph)
+        gnTime = time.perf_counter() - startTime
 
-    gnTime = time.perf_counter() - startTime
+        print("Girvan-Newman completed!")
 
-    print("Girvan-Newman completed!")
+        print("\nRunning Louvain algorithm...")
 
-   
-    print("\nRunning Louvain algorithm...")
+        startTime = time.perf_counter()
+        louvainCommunities = runLouvain(graph)
+        louvainTime = time.perf_counter() - startTime
 
-    startTime = time.perf_counter()
+        print("Louvain completed!")
 
-    louvainCommunities = runLouvain(graph)
+        compareAlgorithms(
+            graph,
+            gnCommunities,
+            louvainCommunities,
+            gnTime,
+            louvainTime
+        )
 
-    louvainTime = time.perf_counter() - startTime
+        visualizeCommunities(graph, gnCommunities, "Girvan-Newman")
+        visualizeCommunities(graph, louvainCommunities, "Louvain")
 
+    else:
+
+        print("\nRunning Louvain algorithm...")
+
+        startTime = time.perf_counter()
+        louvainCommunities = runLouvain(graph)
+        louvainTime = time.perf_counter() - startTime
+
+       
     print("Louvain completed!")
 
- 
-    compareAlgorithms(
-        graph,
-        gnCommunities,
-        louvainCommunities,
-        gnTime,
-        louvainTime
-    )
+    print(f"\nLouvain execution time: {louvainTime:.4f} seconds")
 
-  
-    visualizeCommunities(
-        graph,
-        gnCommunities,
-        "Girvan-Newman"
-    )
+    communitySizes = [len(community) for community in louvainCommunities]
 
-   
-    visualizeCommunities(
-        graph,
-        louvainCommunities,
-        "Louvain"
-    )
+    print("Community Summary")
+    print(f"Number of communities: {len(communitySizes)}")
+    print(f"Largest community: {max(communitySizes)} nodes")
+    print(f"Smallest community: {min(communitySizes)} nodes")
+    print(f"Average community size: {sum(communitySizes) / len(communitySizes):.2f} nodes")
 
-  
+    print("\nIndividual Community Sizes:")
 
+    for communityID, size in enumerate(communitySizes, start=1):
+        print(f"Community {communityID}: {size} nodes")
+    
+
+        visualizeCommunities(
+            graph,
+            louvainCommunities,
+            "Facebook - Louvain"
+        )
 
 if __name__ == "__main__":
     main()

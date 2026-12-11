@@ -1,54 +1,57 @@
 
-"""
-Graph Loader Module
 
-Loads network datasets using NetworkX.
+"""
+Loads network datasets for the Community Detection Visualizer.
 """
 
+from pathlib import Path
 import networkx as nx
+
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def loadGraph(dataset="karate"):
     """
-    Load a network dataset.
+    Load a graph dataset.
 
-    Parameters
-    ----------
-    dataset : str
-        Name of the dataset to load.
-
-    Returns
-    -------
-    networkx.Graph
-        The loaded network graph.
-
-    Raises
-    ------
-    ValueError
-        If the requested dataset is not supported.
+    Supported datasets:
+    - karate: NetworkX built-in Karate Club graph.
+    - facebook: Facebook social network from SNAP.
     """
-    if dataset.lower() == "karate":
-        graph = nx.karate_club_graph()
+
+    dataset = dataset.lower()
+
+    if dataset == "karate":
+        return nx.karate_club_graph()
+
+    elif dataset == "facebook":
+        facebook_path = PROJECT_ROOT / "data" / "facebook_combined.txt.gz"
+
+        if not facebook_path.exists():
+            raise FileNotFoundError(
+                f"Facebook dataset not found: {facebook_path}"
+            )
+
+        graph = nx.read_edgelist(
+            facebook_path,
+            nodetype=int,
+            create_using=nx.Graph()
+        )
+
+        return graph
 
     else:
         raise ValueError(f"Unknown dataset: {dataset}")
 
-    return graph
-
 
 def displayGraphInfo(graph):
-    """
-    Display basic information about a network.
+    """Display basic information about a graph."""
 
-    Parameters
-    ----------
-    graph : networkx.Graph
-        The network to analyze.
-    """
-   
-    print(f"Number of Nodes: {graph.number_of_nodes()}")
-    print(f"Number of Edges: {graph.number_of_edges()}")
-    print(f"Average Degree: {sum(dict(graph.degree()).values()) / graph.number_of_nodes():.2f}")
-    print(f"Network Density: {nx.density(graph):.4f}")
-    print(f"Connected Components: {nx.number_connected_components(graph)}")
- 
+    print("Graph Information")
+    print(f"Nodes: {graph.number_of_nodes()}")
+    print(f"Edges: {graph.number_of_edges()}")
+    print(f"Average degree: {sum(dict(graph.degree()).values()) / graph.number_of_nodes():.2f}")
+    print(f"Density: {nx.density(graph):.4f}")
+    print(f"Connected components: {nx.number_connected_components(graph)}")

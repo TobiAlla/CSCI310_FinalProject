@@ -53,25 +53,32 @@ def visualizeGraph(graph, title="Karate Club Network"):
     plt.close()
 
 
+
 def visualizeCommunities(graph, communities, algorithmName):
     """
     Visualize network communities using different node colors.
-
-    Parameters
-    ----------
-    graph : networkx.Graph
-        Original network graph.
-
-    communities : list
-        Detected communities.
-
-    algorithmName : str
-        Name of the detection algorithm.
     """
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    pos = nx.spring_layout(graph, seed=42)
+    # Use faster layout settings for larger graphs
+    if graph.number_of_nodes() > 500:
+        pos = nx.spring_layout(
+            graph,
+            seed=42,
+            iterations=100,
+            k=0.08
+        )
+        figureSize = (16, 12)
+        nodeSize = 8
+        edgeWidth = 0.15
+        edgeAlpha = 0.12
+    else:
+        pos = nx.spring_layout(graph, seed=42)
+        figureSize = (12, 9)
+        nodeSize = 400
+        edgeWidth = 1.2
+        edgeAlpha = 0.4
 
     # Assign a color to each community
     nodeColors = {}
@@ -80,44 +87,65 @@ def visualizeCommunities(graph, communities, algorithmName):
         for node in community:
             nodeColors[node] = communityID
 
-    colors = [
-        nodeColors[node]
-        for node in graph.nodes()
-    ]
+    colors = [nodeColors[node] for node in graph.nodes()]
 
-    plt.figure(figsize=(10, 8))
+    plt.figure(figsize=figureSize)
+
+   
+    intraEdges = []
+    interEdges = []
+
+    for u, v in graph.edges():
+        if nodeColors[u] == nodeColors[v]:
+            intraEdges.append((u, v))
+        else:
+            interEdges.append((u, v))
+
 
     nx.draw_networkx_edges(
         graph,
         pos,
-        alpha=0.4,
+        edgelist=interEdges,
+        alpha=0.025,
         edge_color="gray",
-        width=1.2
+        width=0.2
     )
+
+    # Draw connections within communities
+    nx.draw_networkx_edges(
+        graph,
+        pos,
+        edgelist=intraEdges,
+        alpha=0.12,
+        edge_color="gray",
+        width=0.3
+    )
+
 
     nx.draw_networkx_nodes(
         graph,
         pos,
         node_color=colors,
-        cmap=plt.cm.Set3,
-        node_size=600
+        cmap=plt.cm.tab20,
+        node_size=nodeSize
     )
 
-    nx.draw_networkx_labels(
-        graph,
-        pos,
-        font_size=9
-    )
+    
+    if graph.number_of_nodes() <= 500:
+        nx.draw_networkx_labels(
+            graph,
+            pos,
+            font_size=9
+        )
 
     plt.title(
-        f"Karate Club - {algorithmName} Communities",
-        fontsize=16
+        f"{algorithmName} Communities",
+        fontsize=18
     )
 
     plt.axis("off")
     plt.tight_layout()
 
-    # Create filename
     filename = algorithmName.lower().replace(" ", "_")
     filepath = OUTPUT_DIR / f"{filename}.png"
 
@@ -127,4 +155,5 @@ def visualizeCommunities(graph, communities, algorithmName):
 
     plt.show()
     plt.close()
+
 
