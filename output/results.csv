@@ -1,0 +1,5 @@
+Dataset,Algorithm,Execution Time,Number of Communities,Modularity,Largest Community,Smallest Community,Average Community Size
+facebook,Louvain,1.3202,15,0.8349,548,19,269.27
+facebook,Louvain,2.3331,15,0.8349,548,19,269.27
+karate,Girvan-Newman,0.2041,5,0.385,12,1,6.8
+karate,Louvain,0.0023,4,0.4439,14,4,8.5

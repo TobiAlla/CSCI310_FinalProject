@@ -1,3 +1,4 @@
+
 """
 main.py
 ====================================
@@ -9,13 +10,17 @@ and Louvain community detection algorithms.
 | Author: Tobias Allerstorfer
 | Date: 2026 November 23
 """
+
 import time
 
+from results import saveResults
+from networkx.algorithms.community import modularity
 from graphloader import loadGraph, displayGraphInfo
 from girvanNewman import girvanNewman
 from louvain import runLouvain
 from comparison import compareAlgorithms
 from visualization import visualizeGraph, visualizeCommunities
+
 
 def main():
 
@@ -29,15 +34,12 @@ def main():
 
     displayGraphInfo(graph)
 
-   
+    algorithmResults = []
+
+    
     if dataset == "karate":
 
-        print("\nGenerating original network visualization")
-
-        visualizeGraph(
-            graph,
-            "Karate Club - Original Network"
-        )
+        visualizeGraph(graph, "Karate Club - Original Network")
 
         print("\nRunning Girvan-Newman algorithm...")
 
@@ -63,9 +65,15 @@ def main():
             louvainTime
         )
 
-        visualizeCommunities(graph, gnCommunities, "Girvan-Newman")
-        visualizeCommunities(graph, louvainCommunities, "Louvain")
+        algorithmResults.append(
+            ("Girvan-Newman", gnCommunities, gnTime)
+        )
 
+        algorithmResults.append(
+            ("Louvain", louvainCommunities, louvainTime)
+        )
+
+   
     else:
 
         print("\nRunning Louvain algorithm...")
@@ -74,30 +82,49 @@ def main():
         louvainCommunities = runLouvain(graph)
         louvainTime = time.perf_counter() - startTime
 
-       
-    print("Louvain completed!")
+        print("Louvain completed!")
 
-    print(f"\nLouvain execution time: {louvainTime:.4f} seconds")
+        algorithmResults.append(
+            ("Louvain", louvainCommunities, louvainTime)
+        )
 
-    communitySizes = [len(community) for community in louvainCommunities]
+   
+    for algorithm, communities, executionTime in algorithmResults:
 
-    print("Community Summary")
-    print(f"Number of communities: {len(communitySizes)}")
-    print(f"Largest community: {max(communitySizes)} nodes")
-    print(f"Smallest community: {min(communitySizes)} nodes")
-    print(f"Average community size: {sum(communitySizes) / len(communitySizes):.2f} nodes")
+        communitySizes = [len(community) for community in communities]
 
-    print("\nIndividual Community Sizes:")
+        modularityScore = modularity(graph, communities)
 
-    for communityID, size in enumerate(communitySizes, start=1):
-        print(f"Community {communityID}: {size} nodes")
-    
+        print(f"\n{algorithm} Results")
+        print(f"Execution time: {executionTime:.4f} seconds")
+        print(f"Number of communities: {len(communities)}")
+        print(f"Largest community: {max(communitySizes)} nodes")
+        print(f"Smallest community: {min(communitySizes)} nodes")
+        print(
+            f"Average community size: "
+            f"{sum(communitySizes) / len(communitySizes):.2f} nodes"
+        )
+        print(f"Modularity score: {modularityScore:.4f}")
+
+        saveResults(
+            dataset,
+            algorithm,
+            executionTime,
+            communities,
+            modularityScore
+        )
 
         visualizeCommunities(
             graph,
-            louvainCommunities,
-            "Facebook - Louvain"
+            communities,
+            f"{dataset} - {algorithm}"
         )
+
+        print("\nIndividual Community Sizes:")
+
+        for communityID, size in enumerate(communitySizes, start=1):
+            print(f"Community {communityID}: {size} nodes")
+
 
 if __name__ == "__main__":
     main()
