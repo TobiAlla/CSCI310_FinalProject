@@ -35,6 +35,12 @@ The project currently includes:
 - NumPy
 - SciPy
 
+## Documentation
+
+The project documentation is available online:
+
+[View Project Documentation](https://tobialla.github.io/CSCI310_FinalProject/)
+
 ## Installation
 
 Clone or download the project and open the project directory.
@@ -43,3 +49,4 @@ Install the required packages using:
 
 ```bash
 uv pip install -r requirements.txt
+
